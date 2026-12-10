@@ -95,7 +95,7 @@ h2:first-child{margin-top:2px}
  <div class="rows" id="rows"></div>
  <div class="add"><input type="color" id="new-color" value="#ff6a3d" aria-label="Elegir color nuevo"><input class="in" id="new-hex" placeholder="#hex" maxlength="7" aria-label="HEX del color nuevo"><button class="btn" id="add" disabled>Sumar</button></div>
  <p class="note" id="empty">Sumá tus colores: el primero es el más frío y el último el más caliente. Hasta tener 2 la vista va en grises.</p>
- <button class="btn" id="reverse" style="width:100%;margin-top:6px">Invertir la paleta</button>
+ <button class="btn" id="reverse" style="width:100%;margin-top:6px" title="Da vuelta los colores del dibujo: lo caliente pasa a frío y al revés">Invertir la paleta</button>
 
  <h2>Efecto térmico</h2>
  <div class="ctl"><label for="diff">Difusión</label><output id="o-diff"></output><input type="range" id="diff" min="0" max="0.08" step="0.001"></div>
@@ -146,7 +146,7 @@ $('new-color').oninput=()=>{$('new-hex').value=$('new-color').value;palChanged(f
 $('new-hex').oninput=()=>{const v=hexOk($('new-hex').value);if(v)$('new-color').value=v;$('add').disabled=!v||S.stops.length>=10;};
 $('new-hex').onkeydown=e=>{if(e.key==='Enter')addColor();};
 $('add').onclick=addColor;
-$('reverse').onclick=()=>{remember();S.stops.forEach(s=>s.pos=Math.round((1-s.pos)*100)/100);for(let i=0;i<heat.length;i++)heat[i]=1-heat[i];S.level=1-S.level;paletteUI();syncCtl();save();};
+$('reverse').onclick=()=>{S.stops.forEach(s=>s.pos=Math.round((1-s.pos)*100)/100);paletteUI();syncCtl();save();$('status').textContent='Paleta invertida: lo caliente pasa a frío y al revés. Tocá de nuevo para volver.';};
 
 /* controls */
 const CTL={level:v=>Math.round(v*100)+'%',size:v=>Math.round(v*1000)/10+'%',flow:v=>v.toFixed(2),soft:v=>v.toFixed(2),diff:v=>v.toFixed(3),contrast:v=>v.toFixed(2),bands:v=>v.toFixed(2),grain:v=>v.toFixed(3)};
