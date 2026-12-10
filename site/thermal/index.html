@@ -25,7 +25,6 @@
     var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
   ) !important;
 
-  /* Agent-facing contract; keep in sync with SKILL.md. */
   --background: var(
     --color-background-primary,
     light-dark(rgb(255 255 255), rgb(24 24 24))
@@ -109,7 +108,6 @@
   --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
   --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
 
-  /* Internal implementation variables; not part of the agent contract. */
   --font-sans:
     -apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;,
     Helvetica, &quot;Apple Color Emoji&quot;, Arial, sans-serif, &quot;Segoe UI Emoji&quot;,
@@ -139,7 +137,6 @@
   --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
   --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
 
-  /* Legacy aliases; not part of the current agent contract. */
   --viz-bg: transparent;
   --viz-panel: var(--card);
   --viz-border: var(--border);
@@ -164,7 +161,6 @@
   box-sizing: border-box;
 }
 
-/* Keep the floating Page header&#x27;s clearance inside the scrolling document. */
 html[data-visualize-page-header] {
   padding-block-start: var(--page-header-clearance);
   scroll-padding-block-start: var(--page-header-clearance);
@@ -175,7 +171,7 @@ html[data-visualize-page-inline-inset] &gt; body {
 }
 
 html &gt; body {
-  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  
   --color-background-primary: var(
     --background,
     light-dark(rgb(255 255 255), rgb(24 24 24))
@@ -453,7 +449,7 @@ pre code {
   height: anchor-size(height);
   position-visibility: anchors-visible;
   pointer-events: none;
-  /* Annotation targets range from individual table cells to whole blocks. */
+  
   border-radius: min(var(--radius-2xl), 20%);
   outline-style: dashed;
 }
@@ -658,7 +654,6 @@ small,
   font: inherit;
 }
 
-/* Match inline alignment without overriding a containing flex or grid layout. */
 .btn,
 .nav-link,
 .form-control,
@@ -709,7 +704,6 @@ small,
   background: var(--secondary);
 }
 
-/* Codex Button size=&quot;compact&quot;; appearance stays with the button variant. */
 .btn-sm {
   --btn-size: 24px;
   padding-inline: 8px;
@@ -792,7 +786,6 @@ a.btn {
   background: var(--muted);
 }
 
-/* Shared preview chrome; product styles stay inside each variant. */
 .viz-dotted-background {
   background-image: radial-gradient(
     circle,
@@ -832,7 +825,7 @@ a.btn {
   left: 50%;
   display: flex;
   width: max-content;
-  /* Leave room for the host&#x27;s design-controls launcher at the trailing edge. */
+  
   max-width: calc(100% - 96px);
   align-items: center;
   gap: 0;
@@ -842,7 +835,7 @@ a.btn {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-sans);
-  /* Match the settings dropdown chrome independently of the content font size. */
+  
   font-size: 13px;
   font-weight: var(--font-weight-normal);
   line-height: 18px;
@@ -850,7 +843,6 @@ a.btn {
   user-select: none;
 }
 
-/* Keep authored mockup button styles out of the shared carousel chrome. */
 .viz-carousel-controls button,
 .viz-carousel-picker &gt; summary {
   display: flex !important;
@@ -1115,9 +1107,9 @@ textarea.form-control {
   height: fit-content;
   min-height: calc(12px + 2 * var(--control-spacing, 12px));
   margin: 0;
-  /* The secondary icon role is 14px at compact density and 16px at web density. */
+  
   --icon-size: calc(10px + var(--control-spacing, 12px) / 2);
-  /* Settings dropdowns retain a 12px inset and a 4px text-to-chevron gap. */
+  
   padding: 0 calc(16px + var(--icon-size)) 0 12px;
   outline: none;
   border: 1px solid var(--border);
@@ -1373,7 +1365,6 @@ textarea.form-control {
   box-shadow: var(--shadow-sm);
 }
 
-/* Outline the native track and thumb, preserving the larger input hit area. */
 .form-range:focus-visible::-webkit-slider-runnable-track {
   outline: 2px auto Highlight;
   outline-color: -webkit-focus-ring-color;
@@ -1432,9 +1423,8 @@ textarea.form-control {
   outline-offset: 2px !important;
 }
 
-/* Web recipes are the default, including on renderers without inline style queries. */
 @supports (border-radius: if(style(--corner-shape: round): 1px; else: 2px)) {
-  /* Match the host&#x27;s proportional text-sm scale at every text preference. */
+  
   .tooltip,
   .viz-badge,
   .btn,
@@ -1501,7 +1491,6 @@ textarea.form-control {
     min-height: 44px;
   }
 
-  /* Keep small-screen WebKit from zooming when a text field receives focus. */
   .form-control,
   .form-select {
     font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
@@ -1592,7 +1581,6 @@ svg {
   width: 100%;
 }
 
-/* Model-authored chart rules can otherwise stretch icons after these styles load. */
 svg.lucide {
   display: block;
   width: var(--icon-size) !important;
@@ -1645,11 +1633,11 @@ html&gt;body{padding:0}&lt;/style&gt;
   );
   const initialGlobals = parse(initialStateElement?.textContent ?? &quot;{}&quot;);
   initialStateElement?.remove();
-  /** @type {Record&lt;string, unknown&gt; | null} */
+  
   let state = initialGlobals.widgetState ?? null;
   const statePersistence = initialGlobals.statePersistence ?? &quot;none&quot;;
   let nextStateRequestId = 0;
-  /** @type {Map&lt;number, { resolve: () =&gt; void; reject: (error: Error) =&gt; void; timeout: ReturnType&lt;typeof globalThis.setTimeout&gt;; serializedState: string }&gt;} */
+  
   const pendingStateWrites = new Map();
   const persistenceError = () =&gt;
     Object.assign(
@@ -1659,12 +1647,8 @@ html&gt;body{padding:0}&lt;/style&gt;
         data: { code: &quot;widget_state_persistence_failed&quot;, retryable: false },
       },
     );
-  /**
-   * @param {object} prototype
-   * @param {string} property
-   */
+  
   const getPrototypeGetter = (prototype, property) =&gt; {
-    // oxlint-disable-next-line typescript/unbound-method -- invoked through captured Reflect.apply
     const getter = Object.getOwnPropertyDescriptor(prototype, property)?.get;
     if (getter == null) {
       throw new Error(`Missing ${property} getter`);
@@ -1674,15 +1658,11 @@ html&gt;body{padding:0}&lt;/style&gt;
   const getMessageData = getPrototypeGetter(MessageEvent.prototype, &quot;data&quot;);
   const getMessagePorts = getPrototypeGetter(MessageEvent.prototype, &quot;ports&quot;);
   const getMessageSource = getPrototypeGetter(MessageEvent.prototype, &quot;source&quot;);
-  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
   const addHostMessageListener = MessagePort.prototype.addEventListener;
-  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
   const postHostMessage = MessagePort.prototype.postMessage;
-  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
   const startHostPort = MessagePort.prototype.start;
-  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
   const stopMessagePropagation = Event.prototype.stopImmediatePropagation;
-  /** @type {MessagePort | null} */
+  
   let hostPort = null;
   const postToHost = (type, payload) =&gt; {
     if (hostPort != null) {
@@ -1700,10 +1680,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     }
     return Promise.resolve();
   };
-  /**
-   * @param {Record&lt;string, unknown&gt; | ((previous: Record&lt;string, unknown&gt; | null) =&gt; Record&lt;string, unknown&gt;)} next
-   * @returns {Promise&lt;void&gt;}
-   */
+  
   const setWidgetState = async (next) =&gt; {
     const nextState = typeof next === &quot;function&quot; ? next(state) : next;
     if (
@@ -1715,7 +1692,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     }
     const inputState = stringify(
       nextState,
-      (_key, /** @type {unknown} */ value) =&gt; {
+      (_key,  value) =&gt; {
         if (
           typeof value === &quot;undefined&quot; ||
           typeof value === &quot;function&quot; ||
@@ -1750,7 +1727,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       hasOwn(storedState, &quot;imageIds&quot;) &amp;&amp;
       (!isArray(storedState.imageIds) ||
         storedState.imageIds.some(
-          (/** @type {unknown} */ id) =&gt; typeof id !== &quot;string&quot;,
+          ( id) =&gt; typeof id !== &quot;string&quot;,
         ))
     ) {
       throw new TypeError(&quot;Widget state imageIds must be an array of strings&quot;);
@@ -1830,7 +1807,6 @@ html&gt;body{padding:0}&lt;/style&gt;
         updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;file&quot;, ...file } });
       }
       globalThis.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
-        // A persisted pagehide can restore this same document and its subscriptions.
         if (event.persisted) return;
         for (const url of urls) URL.revokeObjectURL(url);
         urls.length = 0;
@@ -1841,7 +1817,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       get bindings() {
         return bindings;
       },
-      /** @param {string} name @param {(value: unknown) =&gt; void} callback */
+      
       onData(name, callback) {
         if (typeof callback !== &quot;function&quot;) {
           throw new TypeError(&quot;onData requires a callback&quot;);
@@ -1849,10 +1825,8 @@ html&gt;body{padding:0}&lt;/style&gt;
         try {
           callback(values.get(name));
         } catch (error) {
-          // oxlint-disable-next-line no-console -- Keep authored callback failures local.
           console.error(&quot;Live visualization data callback failed&quot;, error);
         }
-        // A static preview delivers the current value once per subscription.
         return () =&gt; {};
       },
     };
@@ -1919,7 +1893,7 @@ html&gt;body{padding:0}&lt;/style&gt;
               typeof data === &quot;object&quot; &amp;&amp;
               data?.type === &quot;widget-state-result&quot;
             ) {
-              /** @type {unknown} */
+              
               const id = data.id;
               if (typeof id !== &quot;number&quot;) {
                 return;
@@ -2441,7 +2415,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
     tooltip = null;
   };
 
-  // Events between children of one shadow root never reach the document.
   listen(document);
   window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
 })();
@@ -2537,8 +2510,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
 
       const controls = document.createElement(&quot;div&quot;);
       controls.className = &quot;viz-carousel-controls&quot;;
-      // Portable copy of the settings dropdown&#x27;s legacy glyph; no 14px icon-package preset matches it.
-      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
       controls.innerHTML = `
       &lt;button type=&quot;button&quot; class=&quot;viz-carousel-previous cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-left&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
       &lt;details class=&quot;viz-carousel-picker&quot;&gt;
@@ -2757,7 +2728,7 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
         "Widget state must be a JSON object of at most 16 KiB",
       );
     }
-    /** @type {unknown} */
+    
     const state = JSON.parse(serializedState);
     if (
       state == null ||
@@ -2771,7 +2742,7 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
     const storedState = { modelContent: null, privateContent: null, ...state };
     const canonicalState = JSON.stringify(
       storedState,
-      (_key, /** @type {unknown} */ value) => {
+      (_key,  value) => {
         if (typeof value === "number" && !Number.isFinite(value)) {
           throw new TypeError("Widget state must contain finite numbers");
         }
@@ -2798,7 +2769,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
       try {
         state = parseState(savedState);
       } catch {
-        // Invalid saved state does not disable future writes.
       }
     }
   } catch {
@@ -2812,7 +2782,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
     try {
       storage?.setItem(sizeStorageKey, pendingSize);
     } catch {
-      // A denied or full cache must not affect the visualization.
     }
     pendingSize = null;
   };
@@ -2842,7 +2811,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
           ok = true;
         }
       } catch {
-        // Storage denial, quota limits, and invalid state return a failed receipt.
       }
       channel.port1.postMessage({
         type: "widget-state-result",
@@ -2862,7 +2830,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
       }
       if (height <= 10_000) {
         const width = isShare && storage != null ? frame.clientWidth : null;
-        // Wide screens: keep the frame at viewport height so the sidebar can stay fixed.
         frame.style.height = globalThis.matchMedia("(min-width: 773px)").matches
           ? ""
           : Math.ceil(height) + "px";
@@ -2884,7 +2851,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
         }
       }
       if (isShare) {
-        // Keep unusually tall content accessible without accepting an unbounded height.
         if (height > 10_000 && Number.parseFloat(frame.style.height) === 0) {
           frame.style.removeProperty("height");
         }
@@ -2971,7 +2937,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
     },
     { once: true },
   );
-  // Match the trusted bootstrap element, not the same text in an authored title.
   const frameHtml = srcdoc.replace(
     '<script type="application/json" id="codex-visualization-widget-state">__CODEX_VISUALIZATION_WIDGET_STATE__<\/script>',
     () =>
@@ -2980,8 +2945,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
       "<\/script>",
   );
   if (isShare && storage != null) {
-    // Fingerprint the rendered document, including restored widget state, without
-    // storing its content. This is a layout cache, not a security identity.
     let hash = 5381;
     for (let index = 0; index < frameHtml.length; index += 1) {
       hash = (hash * 33 + frameHtml.charCodeAt(index)) % 4_294_967_296;
@@ -3004,7 +2967,6 @@ generate();const saved=window.openai?.widgetState?.privateContent;if(valid(saved
         frame.style.height = size.height + "px";
       }
     } catch {
-      // Ignore missing or invalid cache entries and measure the live frame.
     }
   }
   frame.srcdoc = frameHtml;
