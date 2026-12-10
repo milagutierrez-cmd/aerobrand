@@ -33,6 +33,7 @@ Alternativa estática: https://coolify.io/docs/applications/builds/static
 - `site/thermal/index.html`: Thermal studio, standalone; se sirve en `/thermal/`.
 - `site/lava/index.html`: generador de fondos Lava (WebGL), standalone; se sirve en `/lava/`.
 - `Dockerfile`: servidor Nginx en el puerto interno 80.
+- `nginx.conf`: las páginas se sirven con `Cache-Control: no-cache` para que cada redeploy se vea sin recarga forzada; las imágenes se cachean 1 hora.
 - No necesita backend, base de datos, variables de entorno ni almacenamiento persistente del servidor.
 - Las imágenes se procesan en el navegador y no se suben al servidor. Al recargar, hay que volver a seleccionar la imagen.
 - Los presets se pueden guardar/cargar como JSON. El contenedor intenta recordar los ajustes mediante almacenamiento local del navegador.
