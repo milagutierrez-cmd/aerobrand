@@ -32,6 +32,7 @@ Alternativa estática: https://coolify.io/docs/applications/builds/static
 - `site/index.html`: portada con el índice de herramientas (miniaturas en `site/thumbs/`).
 - `site/thermal/index.html`: Thermal studio, standalone; se sirve en `/thermal/`.
 - `site/paint/index.html`: Thermal paint, pintura a mano con efecto térmico; se sirve en `/paint/`.
+- `site/recolor/index.html`: Recolor, adapta imágenes subidas a una paleta propia; se sirve en `/recolor/`.
 - `site/lava/index.html`: generador de fondos Lava (WebGL), standalone; se sirve en `/lava/`.
 - `Dockerfile`: servidor Nginx en el puerto interno 80.
 - `nginx.conf`: las páginas se sirven con `Cache-Control: no-cache` para que cada redeploy se vea sin recarga forzada; las imágenes se cachean 1 hora.

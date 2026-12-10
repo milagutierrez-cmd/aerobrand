@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recolor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111112;--panel:#18181a;--line:#2a2a2e;--ink:#ececef;--mut:#8b8b93;--acc:#8ba1ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 Geist,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.bar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.title{display:flex;align-items:center;gap:10px;margin-right:auto;font:12px "Geist Mono",ui-monospace,monospace}
+.title .lab{opacity:.5}
+.back{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;color:var(--mut);text-decoration:none}
+.back:hover{color:var(--ink);background:#ffffff12}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#202023;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer}
+.btn:hover{border-color:#44444a}.btn:disabled{opacity:.35;cursor:default}
+.btn[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+.btn svg{width:15px;height:15px;flex:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+select.btn{padding-right:6px}
+#wrap{position:relative;display:grid;place-items:center;padding:18px;min-height:0;overflow:hidden;background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:14px 14px}
+#wrap.over{background-color:#8ba1ff14;outline:2px dashed var(--acc);outline-offset:-10px}
+#cv{display:block;box-shadow:0 18px 50px -20px #000c;background:repeating-conic-gradient(#2a2a2d 0 25%,#222224 0 50%) 0 0/16px 16px}
+#drop{display:grid;justify-items:center;gap:10px;text-align:center;color:var(--mut);max-width:320px}
+#drop svg{width:34px;height:34px;opacity:.6}
+#drop strong{color:var(--ink);font-weight:500;font-size:15px}
+.foot{padding:8px 14px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.foot kbd{font:11px "Geist Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--ink)}
+#status{color:var(--ink)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px;overscroll-behavior:contain}
+h2{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px;font-family:"Geist Mono",monospace}
+h2:first-child{margin-top:2px}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:10px 0}
+.ctl label{font-size:12.5px}.ctl output{font:11px "Geist Mono",monospace;color:var(--mut)}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink);margin:2px 0}
+.gradient{height:26px;border-radius:6px;border:1px solid var(--line);background:repeating-linear-gradient(45deg,#2d2d30 0 6px,#262628 6px 12px)}
+.rows{display:grid;gap:5px;margin:8px 0}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) 52px 28px;gap:4px;align-items:center}
+.row input[type=color],.add input[type=color]{width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.in{background:#111113;border:1px solid var(--line);border-radius:6px;padding:4px 6px;height:28px;width:100%;font:11.5px "Geist Mono",monospace}
+.ico{width:28px;height:28px;display:grid;place-items:center;background:none;border:1px solid transparent;border-radius:6px;cursor:pointer;color:var(--mut);padding:0}
+.ico:hover{color:var(--ink);border-color:var(--line)}
+.ico svg{width:14px;height:14px}
+.add{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px;align-items:center}
+.note{font-size:12px;color:var(--mut);margin:6px 0}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12.5px}
+.chk input{width:16px;height:16px;accent-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.seg .btn{font-size:12px;padding:6px 4px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.thumbs .t{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;border:1px solid var(--line);padding:0;background:#111 center/cover no-repeat;cursor:pointer}
+.thumbs .t[aria-current=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.thumbs .t span{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:5px;background:#000b;display:none;place-items:center}
+.thumbs .t:hover span,.thumbs .t:focus-visible span{display:grid}
+.thumbs .t span svg{width:11px;height:11px}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:62dvh auto;overflow:auto;height:auto}main{height:62dvh}aside{border-left:0;border-top:1px solid var(--line)}.foot{display:none}}
+</style>
+</head>
+<body>
+<main>
+ <div class="bar">
+  <div class="title"><a class="back" href="/" title="Volver a las herramientas" aria-label="Volver a las herramientas"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><span class="lab">creative lab</span><span class="lab">03</span><span>Recolor</span></div>
+  <button class="btn" id="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Subir</button>
+  <button class="btn" id="compare" aria-pressed="false" title="Mantené apretado para ver la imagen original (O)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>Original</button>
+  <button class="btn" id="export" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>PNG</button>
+  <button class="btn" id="export-all" disabled title="Descarga todas las imágenes subidas con la paleta aplicada">Todas</button>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+ </div>
+ <div id="wrap">
+  <div id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><strong>Subí una o varias imágenes</strong><span>Arrastralas acá, pegalas con <kbd>⌘V</kbd> o tocá Subir. Se procesan en tu navegador: no se suben a ningún servidor.</span><button class="btn" id="drop-btn">Elegir imágenes</button></div>
+  <canvas id="cv" role="img" aria-label="Imagen recoloreada con la paleta" hidden></canvas>
+ </div>
+ <div class="foot"><span id="status">Subí una imagen y sumá tus colores.</span><span><kbd>O</kbd> mantené para ver el original <kbd>←</kbd><kbd>→</kbd> cambiar de imagen</span></div>
+</main>
+<aside aria-label="Controles">
+ <h2>Paleta</h2>
+ <div class="gradient" id="gradient" aria-label="Paleta"></div>
+ <div class="rows" id="rows"></div>
+ <div class="add"><input type="color" id="new-color" value="#ff6a3d" aria-label="Elegir color nuevo"><input class="in" id="new-hex" placeholder="#hex" maxlength="7" aria-label="HEX del color nuevo"><button class="btn" id="add" disabled>Sumar</button></div>
+ <p class="note" id="empty">Sumá tus colores: el primero va en las sombras y el último en las luces. Hasta tener 2 la vista va en grises.</p>
+ <div class="grid2"><button class="btn" id="reverse" title="Da vuelta la paleta: lo oscuro pasa a claro y al revés">Invertir</button><button class="btn" id="spread" title="Reparte los colores a la misma distancia">Repartir parejo</button></div>
+ <button class="btn" id="from-paint" style="width:100%;margin-top:5px" hidden title="Copia los colores que tenés en Thermal paint">Usar la paleta de Thermal paint</button>
+
+ <h2>Cómo aplicarla</h2>
+ <div class="seg" role="group" aria-label="Modo">
+  <button class="btn" data-mode="map" aria-pressed="true" title="Cada tono de la imagen toma el color de la paleta según qué tan claro es, con transiciones suaves">Degradé</button>
+  <button class="btn" data-mode="bands" aria-pressed="false" title="Igual que Degradé pero en escalones planos, tipo serigrafía">Bandas</button>
+  <button class="btn" data-mode="nearest" aria-pressed="false" title="Cada píxel pasa al color de la paleta más parecido a su color original">Más cercano</button>
+ </div>
+ <p class="note" id="mode-note"></p>
+ <div class="ctl" id="steps-ctl"><label for="steps">Cantidad de bandas</label><output id="o-steps"></output><input type="range" id="steps" min="2" max="16" step="1"></div>
+ <div class="ctl" id="dither-ctl"><label for="dither">Tramado</label><output id="o-dither"></output><input type="range" id="dither" min="0" max="1" step="0.05" title="Mezcla los colores con puntitos para simular los tonos intermedios"></div>
+
+ <h2>Tono</h2>
+ <div class="ctl"><label for="bright">Brillo</label><output id="o-bright"></output><input type="range" id="bright" min="-0.5" max="0.5" step="0.01"></div>
+ <div class="ctl"><label for="contrast">Contraste</label><output id="o-contrast"></output><input type="range" id="contrast" min="0.3" max="3" step="0.05"></div>
+ <div class="ctl"><label for="mid">Tonos medios</label><output id="o-mid"></output><input type="range" id="mid" min="-1" max="1" step="0.05" title="Hacia la derecha aclara los medios, hacia la izquierda los oscurece"></div>
+ <div class="ctl"><label for="smooth">Suavizar detalle</label><output id="o-smooth"></output><input type="range" id="smooth" min="0" max="0.04" step="0.001"></div>
+
+ <h2>Acabado</h2>
+ <div class="ctl"><label for="blur">Desenfoque</label><output id="o-blur"></output><input type="range" id="blur" min="0" max="0.06" step="0.001" title="Desenfoca la imagen ya recoloreada"></div>
+ <div class="ctl"><label for="mix">Intensidad</label><output id="o-mix"></output><input type="range" id="mix" min="0" max="1" step="0.05" title="Mezcla con la imagen original"></div>
+ <div class="ctl"><label for="grain">Grano</label><output id="o-grain"></output><input type="range" id="grain" min="0" max="0.2" step="0.005"></div>
+ <label class="chk"><input type="checkbox" id="alpha">Mantener la transparencia</label>
+
+ <h2>Imágenes</h2>
+ <div class="thumbs" id="thumbs"></div>
+ <p class="note" id="thumbs-empty">Todavía no subiste imágenes. La paleta y los ajustes se aplican a todas por igual.</p>
+</aside>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const KEY='recolor-v1',MAXEXP=8192;
+const S={stops:[],mode:'map',steps:5,dither:0,bright:0,contrast:1,mid:0,smooth:0,blur:0,mix:1,grain:0,alpha:true};
+const cv=$('cv'),ctx=cv.getContext('2d'),work=document.createElement('canvas'),wctx=work.getContext('2d',{willReadFrequently:true});
+let imgs=[],cur=-1,pending=false,showOrig=false,saveT=0,lutCache=null,prevCache=null;
+
+const hexOk=v=>{v=(v||'').trim().toLowerCase();if(!v.startsWith('#'))v='#'+v;return /^#[0-9a-f]{6}$/.test(v)?v:null;};
+const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+const GRAY=[{color:'#141416',pos:0},{color:'#ededed',pos:1}];
+function sorted(){return [...(S.stops.length>=2?S.stops:GRAY)].sort((a,b)=>a.pos-b.pos);}
+function colorAt(t){const st=sorted();let a=st[0],b=st[st.length-1];if(t<=a.pos)b=a;else if(t>=b.pos)a=b;else for(let j=1;j<st.length;j++)if(t<=st[j].pos){a=st[j-1];b=st[j];break;}const f=a===b?0:(t-a.pos)/Math.max(1e-5,b.pos-a.pos),A=rgb(a.color),B=rgb(b.color);return A.map((v,i)=>v+(B[i]-v)*f);}
+function lut(){const key=JSON.stringify(S.stops);if(lutCache&&lutCache.k===key)return lutCache.v;const out=new Float32Array(1024*3);for(let i=0;i<1024;i++){const c=colorAt(i/1023);out[i*3]=c[0];out[i*3+1]=c[1];out[i*3+2]=c[2];}lutCache={k:key,v:out};return out;}
+function gradientCss(){const st=sorted();return 'linear-gradient(90deg,'+st.map(p=>p.color+' '+(p.pos*100).toFixed(1)+'%').join(',')+')';}
+const ICON_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+function paletteUI(){const rows=$('rows');rows.replaceChildren();S.stops.forEach((st,i)=>{const r=document.createElement('div');r.className='row';const c=document.createElement('input');c.type='color';c.value=st.color;c.setAttribute('aria-label','Color '+(i+1));const hx=document.createElement('input');hx.className='in';hx.value=st.color;hx.maxLength=7;hx.setAttribute('aria-label','HEX '+(i+1));const ps=document.createElement('input');ps.className='in';ps.type='number';ps.min=0;ps.max=100;ps.value=Math.round(st.pos*100);ps.setAttribute('aria-label','Posición % '+(i+1));ps.title='Posición en la paleta: 0 son las sombras y 100 las luces';const del=document.createElement('button');del.className='ico';del.innerHTML=ICON_X;del.title='Quitar color';del.setAttribute('aria-label','Quitar el color '+(i+1));
+ c.oninput=()=>{st.color=c.value;hx.value=c.value;palChanged();};c.onchange=save;
+ hx.onchange=()=>{const v=hexOk(hx.value);if(v){st.color=v;c.value=v;palChanged();save();}else hx.value=st.color;};
+ ps.onchange=()=>{st.pos=clamp(Number(ps.value)/100);ps.value=Math.round(st.pos*100);palChanged();save();};
+ del.onclick=()=>{S.stops.splice(i,1);paletteUI();save();};
+ r.append(c,hx,ps,del);rows.append(r);});palChanged();}
+function palChanged(){$('gradient').style.background=S.stops.length===0?'':S.stops.length===1?S.stops[0].color:gradientCss();$('empty').hidden=S.stops.length>=2;$('add').disabled=!hexOk($('new-hex').value)||S.stops.length>=12;$('reverse').disabled=$('spread').disabled=S.stops.length<2;queue();}
+function addColor(){const v=hexOk($('new-hex').value);if(!v||S.stops.length>=12)return;S.stops.push({color:v,pos:0});S.stops.forEach((s,i,a)=>s.pos=a.length<2?0:Math.round(i/(a.length-1)*100)/100);$('new-hex').value='';paletteUI();save();if(S.stops.length===2&&imgs.length)$('status').textContent='Paleta aplicada. Sumá más colores o probá los modos.';}
+$('new-color').oninput=()=>{$('new-hex').value=$('new-color').value;palChanged();};
+$('new-hex').oninput=()=>{const v=hexOk($('new-hex').value);if(v)$('new-color').value=v;palChanged();};
+$('new-hex').onkeydown=e=>{if(e.key==='Enter')addColor();};
+$('add').onclick=addColor;
+$('reverse').onclick=()=>{S.stops.forEach(s=>s.pos=Math.round((1-s.pos)*100)/100);S.stops.reverse();paletteUI();save();$('status').textContent='Paleta invertida.';};
+$('spread').onclick=()=>{const st=[...S.stops].sort((a,b)=>a.pos-b.pos);st.forEach((s,i)=>s.pos=Math.round(i/(st.length-1)*100)/100);S.stops=st;paletteUI();save();};
+function paintStops(){try{const v=JSON.parse(localStorage.getItem('thermal-paint-v1')||'null');const st=v&&v.S&&Array.isArray(v.S.stops)?v.S.stops.filter(p=>p&&hexOk(p.color)&&Number.isFinite(p.pos)):[];return st.length>=2?st.slice(0,12).map(p=>({color:hexOk(p.color),pos:clamp(p.pos)})):null;}catch(e){return null;}}
+$('from-paint').hidden=!paintStops();
+$('from-paint').onclick=()=>{const st=paintStops();if(!st)return;S.stops=st;paletteUI();save();$('status').textContent='Paleta copiada de Thermal paint.';};
+
+const CTL={steps:v=>String(v),dither:v=>Math.round(v*100)+'%',bright:v=>(v>0?'+':'')+v.toFixed(2),contrast:v=>v.toFixed(2),mid:v=>(v>0?'+':'')+v.toFixed(2),smooth:v=>v.toFixed(3),blur:v=>v.toFixed(3),mix:v=>Math.round(v*100)+'%',grain:v=>v.toFixed(3)};
+Object.keys(CTL).forEach(k=>{const el=$(k);el.oninput=()=>{S[k]=Number(el.value);$('o-'+k).textContent=CTL[k](S[k]);queue();save();};});
+$('alpha').onchange=()=>{S.alpha=$('alpha').checked;queue();save();};
+const NOTES={map:'Lo más oscuro de la imagen toma el primer color y lo más claro el último, con degradé entre medio.',bands:'Como Degradé pero en escalones planos. Con Tramado los bordes entre bandas se mezclan con puntitos.',nearest:'Cada píxel pasa al color de la paleta que más se le parece: respeta los colores de la imagen. Acá la posición de los colores no importa.'};
+function setMode(m){S.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));$('mode-note').textContent=NOTES[m];$('steps-ctl').hidden=m!=='bands';$('dither-ctl').hidden=m==='map';queue();}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{setMode(b.dataset.mode);save();});
+function syncCtl(){Object.keys(CTL).forEach(k=>{$(k).value=S[k];$('o-'+k).textContent=CTL[k](S[k]);});$('alpha').checked=S.alpha;setMode(S.mode);}
+
+function boxBlur(a,w,h,r){if(r<1)return;const tmp=new Float32Array(Math.max(w,h)+1);for(let pass=0;pass<3;pass++){for(let y=0;y<h;y++){const o=y*w;tmp[0]=0;for(let x=0;x<w;x++)tmp[x+1]=tmp[x]+a[o+x];for(let x=0;x<w;x++){const l=Math.max(0,x-r),rr=Math.min(w,x+r+1);a[o+x]=(tmp[rr]-tmp[l])/(rr-l);}}for(let x=0;x<w;x++){tmp[0]=0;for(let y=0;y<h;y++)tmp[y+1]=tmp[y]+a[y*w+x];for(let y=0;y<h;y++){const l=Math.max(0,y-r),rr=Math.min(h,y+r+1);a[y*w+x]=(tmp[rr]-tmp[l])/(rr-l);}}}}
+const BAYER=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map(v=>(v+.5)/64);
+function hash(x,y){let n=(x*374761393+y*668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;}
+
+function process(src,w,h){
+ work.width=w;work.height=h;wctx.clearRect(0,0,w,h);wctx.imageSmoothingQuality='high';wctx.drawImage(src,0,0,w,h);
+ const id=wctx.getImageData(0,0,w,h),d=id.data,N=w*h,L=lut(),gamma=Math.pow(2,-S.mid*1.5),r=Math.round(S.smooth*Math.max(w,h));
+ const TL=new Float32Array(1025);for(let i=0;i<=1024;i++){const v=clamp((i/1024-.5)*S.contrast+.5+S.bright);TL[i]=v<=0?0:Math.pow(v,gamma);}
+ const tone=v=>TL[v<=0?0:v>=1?1024:(v*1024+.5)|0];
+ const out=new Uint8ClampedArray(d.length);
+ if(S.mode==='nearest'){
+  const R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N);
+  for(let i=0;i<N;i++){R[i]=d[i*4]/255;G[i]=d[i*4+1]/255;B[i]=d[i*4+2]/255;}
+  if(r>=1){boxBlur(R,w,h,r);boxBlur(G,w,h,r);boxBlur(B,w,h,r);}
+  for(let i=0;i<N;i++){R[i]=tone(R[i])*255;G[i]=tone(G[i])*255;B[i]=tone(B[i])*255;}
+  const P=sorted().map(s=>rgb(s.color)),K=P.length,dth=S.dither,cache=new Int8Array(262144).fill(-1);
+  const near=(rr,gg,bb)=>{const ci=((rr<0?0:rr>255?63:rr>>2)<<12)|((gg<0?0:gg>255?63:gg>>2)<<6)|(bb<0?0:bb>255?63:bb>>2);let b=cache[ci];if(b>=0)return b;const qr=((ci>>12)<<2)+2,qg=(((ci>>6)&63)<<2)+2,qb=((ci&63)<<2)+2;let bd=1e18;b=0;for(let k=0;k<K;k++){const p=P[k],rm=(qr+p[0])/2,dr=qr-p[0],dg=qg-p[1],db=qb-p[2],dd=(2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db;if(dd<bd){bd=dd;b=k;}}cache[ci]=b;return b;};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,rr=R[i],gg=G[i],bb=B[i],p=P[near(rr,gg,bb)],o=i*4;out[o]=p[0];out[o+1]=p[1];out[o+2]=p[2];
+   if(dth>0){const er=(rr-p[0])*dth,eg=(gg-p[1])*dth,eb=(bb-p[2])*dth;if(x+1<w){R[i+1]+=er*.4375;G[i+1]+=eg*.4375;B[i+1]+=eb*.4375;}if(y+1<h){const j=i+w;if(x>0){R[j-1]+=er*.1875;G[j-1]+=eg*.1875;B[j-1]+=eb*.1875;}R[j]+=er*.3125;G[j]+=eg*.3125;B[j]+=eb*.3125;if(x+1<w){R[j+1]+=er*.0625;G[j+1]+=eg*.0625;B[j+1]+=eb*.0625;}}}}
+ }else{
+  const T=new Float32Array(N);for(let i=0;i<N;i++)T[i]=(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2])/255;
+  if(r>=1)boxBlur(T,w,h,r);
+  const bands=S.mode==='bands',n=S.steps-1,dth=S.dither;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let t=tone(T[i]);if(bands){if(dth>0)t=clamp(t+(BAYER[(y&7)*8+(x&7)]-.5)*dth/n);t=Math.round(t*n)/n;}const j=Math.round(t*1023)*3;out[i*4]=L[j];out[i*4+1]=L[j+1];out[i*4+2]=L[j+2];}
+ }
+ const br=Math.round(S.blur*Math.max(w,h));if(br>=1){const ch=new Float32Array(N);for(let c=0;c<3;c++){for(let i=0;i<N;i++)ch[i]=out[i*4+c];boxBlur(ch,w,h,br);for(let i=0;i<N;i++)out[i*4+c]=ch[i];}}
+ const mix=S.mix,gr=S.grain*255;
+ for(let i=0;i<N;i++){const o=i*4;for(let c=0;c<3;c++){let v=d[o+c]+(out[o+c]-d[o+c])*mix;if(gr>0)v+=(hash(i%w,(i/w)|0)-.5)*gr;out[o+c]=v;}out[o+3]=S.alpha?d[o+3]:255;}
+ return new ImageData(out,w,h);
+}
+
+function fitSize(im){const wr=$('wrap'),aw=Math.max(50,wr.clientWidth-36),ah=Math.max(50,wr.clientHeight-36),s=Math.min(aw/im.w,ah/im.h,1e9);return [Math.max(1,im.w*s),Math.max(1,im.h*s)];}
+function previewDims(im){const [cw,ch]=fitSize(im),dpr=Math.min(2,window.devicePixelRatio||1),k=Math.min(1,Math.min(1600,cw*dpr)/im.w,Math.min(1600,ch*dpr)/im.h);return [Math.max(1,Math.round(im.w*k)),Math.max(1,Math.round(im.h*k)),cw,ch];}
+function render(){pending=false;const im=imgs[cur];$('drop').hidden=!!im;cv.hidden=!im;if(!im)return;const [w,h,cw,ch]=previewDims(im);cv.width=w;cv.height=h;cv.style.width=cw+'px';cv.style.height=ch+'px';
+ if(showOrig){ctx.clearRect(0,0,w,h);ctx.imageSmoothingQuality='high';ctx.drawImage(im.bmp,0,0,w,h);return;}
+ const key=JSON.stringify([S,cur,w,h]);if(!prevCache||prevCache.k!==key)prevCache={k:key,v:process(im.bmp,w,h)};ctx.putImageData(prevCache.v,0,0);}
+function queue(){if(!pending){pending=true;requestAnimationFrame(render);}}
+new ResizeObserver(queue).observe($('wrap'));
+
+function thumbsUI(){const t=$('thumbs');t.replaceChildren();imgs.forEach((im,i)=>{const b=document.createElement('button');b.className='t';b.style.backgroundImage='url('+im.url+')';b.title=im.name;b.setAttribute('aria-label','Ver '+im.name);b.setAttribute('aria-current',String(i===cur));const x=document.createElement('span');x.innerHTML=ICON_X;x.title='Quitar imagen';x.setAttribute('role','button');x.setAttribute('aria-label','Quitar '+im.name);x.onclick=e=>{e.stopPropagation();removeImg(i);};b.append(x);b.onclick=()=>select(i);t.append(b);});$('thumbs-empty').hidden=imgs.length>0;const has=imgs.length>0;$('export').disabled=$('compare').disabled=!has;$('export-all').disabled=imgs.length<2;}
+function select(i){cur=i;thumbsUI();queue();const im=imgs[cur];if(im)$('status').textContent=im.name+' · '+im.w+' × '+im.h+' px';}
+function removeImg(i){URL.revokeObjectURL(imgs[i].url);imgs[i].bmp.close&&imgs[i].bmp.close();imgs.splice(i,1);select(Math.min(cur,imgs.length-1));if(!imgs.length)$('status').textContent='Subí una imagen y sumá tus colores.';}
+async function addFiles(list){const files=[...list].filter(f=>f&&f.type&&f.type.startsWith('image/'));if(!files.length){$('status').textContent='Eso no parece una imagen.';return;}let ok=0;for(const f of files){try{const bmp=await createImageBitmap(f);imgs.push({name:f.name||'imagen',bmp,w:bmp.width,h:bmp.height,url:URL.createObjectURL(f)});ok++;}catch(e){}}if(!ok){$('status').textContent='No se pudo abrir la imagen. Probá con JPG, PNG o WebP.';return;}select(imgs.length-1);if(S.stops.length<2)$('status').textContent='Imagen cargada. Sumá al menos 2 colores para aplicar la paleta.';}
+$('upload').onclick=$('drop-btn').onclick=()=>$('file').click();
+$('file').onchange=()=>{addFiles($('file').files);$('file').value='';};
+const wrap=$('wrap');
+wrap.addEventListener('dragover',e=>{e.preventDefault();wrap.classList.add('over');});
+wrap.addEventListener('dragleave',e=>{if(e.target===wrap)wrap.classList.remove('over');});
+wrap.addEventListener('drop',e=>{e.preventDefault();wrap.classList.remove('over');if(e.dataTransfer)addFiles(e.dataTransfer.files);});
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?e.clipboardData.items:[])].filter(x=>x.kind==='file').map(x=>x.getAsFile());if(it.length){e.preventDefault();addFiles(it);}});
+
+const cmp=$('compare');const orig=v=>{if(!imgs.length)return;showOrig=v;cmp.setAttribute('aria-pressed',String(v));queue();};
+cmp.addEventListener('pointerdown',e=>{cmp.setPointerCapture(e.pointerId);orig(true);});
+cmp.addEventListener('pointerup',()=>orig(false));cmp.addEventListener('pointercancel',()=>orig(false));
+cmp.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();orig(true);}});cmp.addEventListener('keyup',()=>orig(false));
+const typing=e=>e.target.closest&&e.target.closest('input,select,textarea');
+document.addEventListener('keydown',e=>{if(typing(e)||e.metaKey||e.ctrlKey)return;if(e.key==='o'||e.key==='O'){if(!e.repeat)orig(true);}else if(e.key==='ArrowRight'&&imgs.length>1)select((cur+1)%imgs.length);else if(e.key==='ArrowLeft'&&imgs.length>1)select((cur-1+imgs.length)%imgs.length);});
+document.addEventListener('keyup',e=>{if(e.key==='o'||e.key==='O')orig(false);});
+
+function outName(n){return (n.replace(/\.[a-z0-9]+$/i,'')||'imagen')+'-recolor.png';}
+async function exportOne(im){const k=Math.min(1,MAXEXP/Math.max(im.w,im.h)),w=Math.round(im.w*k),h=Math.round(im.h*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(process(im.bmp,w,h),0,0);const blob=await new Promise(r=>c.toBlob(r,'image/png'));const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=outName(im.name);a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);return [w,h];}
+async function guard(btn,fn){if(S.stops.length<2){$('status').textContent='Sumá al menos 2 colores antes de exportar.';return;}btn.disabled=true;await new Promise(r=>setTimeout(r,30));try{await fn();}catch(e){$('status').textContent='No se pudo exportar: la imagen puede ser demasiado grande para el navegador.';}finally{thumbsUI();}}
+$('export').onclick=()=>guard($('export'),async()=>{$('status').textContent='Preparando PNG…';await new Promise(r=>setTimeout(r,30));const [w,h]=await exportOne(imgs[cur]);$('status').textContent='PNG listo: '+w+' × '+h+' px.';});
+$('export-all').onclick=()=>guard($('export-all'),async()=>{for(let i=0;i<imgs.length;i++){$('status').textContent='Preparando '+(i+1)+' de '+imgs.length+'…';await new Promise(r=>setTimeout(r,30));await exportOne(imgs[i]);await new Promise(r=>setTimeout(r,250));}$('status').textContent=imgs.length+' PNG descargados.';});
+
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},300);}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(!v)return;const num=(k,a,b)=>{if(Number.isFinite(v[k]))S[k]=clamp(v[k],a,b);};num('dither',0,1);num('bright',-.5,.5);num('contrast',.3,3);num('mid',-1,1);num('smooth',0,.04);num('blur',0,.06);num('mix',0,1);num('grain',0,.2);if(Number.isFinite(v.steps))S.steps=Math.round(clamp(v.steps,2,16));if(['map','bands','nearest'].includes(v.mode))S.mode=v.mode;if(typeof v.alpha==='boolean')S.alpha=v.alpha;S.stops=(Array.isArray(v.stops)?v.stops:[]).filter(p=>p&&hexOk(p.color)&&Number.isFinite(p.pos)).slice(0,12).map(p=>({color:hexOk(p.color),pos:clamp(p.pos)}));}catch(e){}}
+load();syncCtl();paletteUI();thumbsUI();
+})();
+</script>
+</body>
+</html>
