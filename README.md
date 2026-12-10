@@ -30,6 +30,7 @@ Alternativa estática: https://coolify.io/docs/applications/builds/static
 ## Archivos y funcionamiento
 
 - `site/index.html`: aplicación standalone, con estilos, lógica y contenedor de previsualización.
+- `site/lava/index.html`: generador de fondos Lava (WebGL), standalone; se sirve en `/lava/`.
 - `Dockerfile`: servidor Nginx en el puerto interno 80.
 - No necesita backend, base de datos, variables de entorno ni almacenamiento persistente del servidor.
 - Las imágenes se procesan en el navegador y no se suben al servidor. Al recargar, hay que volver a seleccionar la imagen.
