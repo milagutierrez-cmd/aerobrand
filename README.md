@@ -29,7 +29,8 @@ Alternativa estática: https://coolify.io/docs/applications/builds/static
 
 ## Archivos y funcionamiento
 
-- `site/index.html`: aplicación standalone, con estilos, lógica y contenedor de previsualización.
+- `site/index.html`: portada con el índice de herramientas (miniaturas en `site/thumbs/`).
+- `site/thermal/index.html`: Thermal studio, standalone; se sirve en `/thermal/`.
 - `site/lava/index.html`: generador de fondos Lava (WebGL), standalone; se sirve en `/lava/`.
 - `Dockerfile`: servidor Nginx en el puerto interno 80.
 - No necesita backend, base de datos, variables de entorno ni almacenamiento persistente del servidor.
