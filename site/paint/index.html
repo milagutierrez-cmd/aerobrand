@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thermal paint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111112;--panel:#18181a;--line:#2a2a2e;--ink:#ececef;--mut:#8b8b93;--acc:#8ba1ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 Geist,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.bar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.title{display:flex;align-items:center;gap:10px;margin-right:auto;font:12px "Geist Mono",ui-monospace,monospace}
+.title .lab{opacity:.5}
+.back{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;color:var(--mut);text-decoration:none}
+.back:hover{color:var(--ink);background:#ffffff12}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#202023;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer}
+.btn:hover{border-color:#44444a}.btn:disabled{opacity:.35;cursor:default}
+.btn[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+.btn svg{width:15px;height:15px;flex:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select.btn{padding-right:6px}
+#wrap{position:relative;display:grid;place-items:center;padding:18px;min-height:0;overflow:hidden;background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:14px 14px}
+#cv{display:block;touch-action:none;cursor:none;box-shadow:0 18px 50px -20px #000c}
+#ring{position:absolute;left:0;top:0;pointer-events:none;border:1.5px solid #fff;border-radius:50%;mix-blend-mode:difference;transform:translate(-50%,-50%);display:none}
+#ring.pick{border-style:dashed}
+.foot{padding:8px 14px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap}
+.foot kbd{font:11px "Geist Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--ink)}
+#status{color:var(--ink)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px;overscroll-behavior:contain}
+h2{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px;font-family:"Geist Mono",monospace}
+h2:first-child{margin-top:2px}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.tools .btn{flex-direction:column;gap:3px;padding:7px 4px;font-size:12px}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:10px 0}
+.ctl label{font-size:12.5px}.ctl output{font:11px "Geist Mono",monospace;color:var(--mut)}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink);margin:2px 0}
+#level{appearance:none;-webkit-appearance:none;height:14px;border-radius:7px;background:linear-gradient(90deg,#141416,#ededed);border:1px solid var(--line)}
+#level::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--sw,#888);border:2px solid #fff;box-shadow:0 0 0 1px #000a}
+#level::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--sw,#888);border:2px solid #fff}
+.levelhead{display:flex;align-items:center;gap:8px}
+.levelhead i{width:14px;height:14px;border-radius:50%;background:var(--sw,#888);border:1px solid #fff6;display:inline-block}
+.gradient{height:26px;border-radius:6px;border:1px solid var(--line);background:repeating-linear-gradient(45deg,#2d2d30 0 6px,#262628 6px 12px)}
+.rows{display:grid;gap:5px;margin:8px 0}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) 52px 28px 28px;gap:4px;align-items:center}
+.row input[type=color],.add input[type=color]{width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.in{background:#111113;border:1px solid var(--line);border-radius:6px;padding:4px 6px;height:28px;width:100%;font:11.5px "Geist Mono",monospace}
+.ico{width:28px;height:28px;display:grid;place-items:center;background:none;border:1px solid transparent;border-radius:6px;cursor:pointer;color:var(--mut);padding:0}
+.ico:hover{color:var(--ink);border-color:var(--line)}
+.ico svg{width:14px;height:14px}
+.add{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px;align-items:center}
+.note{font-size:12px;color:var(--mut);margin:6px 0}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12.5px}
+.chk input{width:16px;height:16px;accent-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:62dvh auto;overflow:auto;height:auto}main{height:62dvh}aside{border-left:0;border-top:1px solid var(--line)}.foot{display:none}}
+</style>
+</head>
+<body>
+<main>
+ <div class="bar">
+  <div class="title"><a class="back" href="/" title="Volver a las herramientas" aria-label="Volver a las herramientas"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><span class="lab">creative lab</span><span class="lab">02</span><span>Thermal paint</span></div>
+  <select class="btn" id="ratio" aria-label="Formato del canvas"><option value="1:1">1:1</option><option value="4:5">4:5</option><option value="9:16">9:16</option><option value="3:2">3:2</option><option value="16:9">16:9</option></select>
+  <button class="btn" id="undo" title="Deshacer (⌘Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Deshacer</button>
+  <button class="btn" id="redo" title="Rehacer (⇧⌘Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>Rehacer</button>
+  <select class="btn" id="res" aria-label="Resolución PNG"><option value="2048">2048 px</option><option value="4096">4096 px</option></select>
+  <button class="btn" id="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>PNG</button>
+ </div>
+ <div id="wrap"><canvas id="cv" role="img" aria-label="Lienzo de pintura térmica"></canvas><div id="ring" aria-hidden="true"></div></div>
+ <div class="foot"><span id="status">Pintá sobre el lienzo.</span><span><kbd>B</kbd> pintar <kbd>E</kbd> borrar <kbd>[</kbd><kbd>]</kbd> tamaño <kbd>⌥</kbd>+clic toma un color del lienzo</span></div>
+</main>
+<aside aria-label="Controles">
+ <h2>Pincel</h2>
+ <div class="tools" role="group" aria-label="Herramienta">
+  <button class="btn" data-tool="paint" aria-pressed="true" title="Pintar con el color elegido (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/></svg>Pintar</button>
+  <button class="btn" data-tool="heat" aria-pressed="false" title="Sumar calor de a poco (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Calentar</button>
+  <button class="btn" data-tool="cool" aria-pressed="false" title="Restar calor de a poco (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>Enfriar</button>
+  <button class="btn" data-tool="smooth" aria-pressed="false" title="Fundir y suavizar los bordes (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>Fundir</button>
+  <button class="btn" data-tool="erase" aria-pressed="false" title="Borrar hasta el fondo (E)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>Borrar</button>
+  <button class="btn" data-tool="pick" aria-pressed="false" title="Tomar un color del lienzo (I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>Pipeta</button>
+ </div>
+ <div class="ctl"><span class="levelhead"><i aria-hidden="true"></i><label for="level">Color del pincel</label></span><output id="o-level"></output><input type="range" id="level" min="0" max="1" step="0.01"></div>
+ <div class="ctl"><label for="size">Tamaño</label><output id="o-size"></output><input type="range" id="size" min="0.005" max="0.3" step="0.005"></div>
+ <div class="ctl"><label for="flow">Intensidad</label><output id="o-flow"></output><input type="range" id="flow" min="0.05" max="1" step="0.05"></div>
+ <div class="ctl"><label for="soft">Suavidad del borde</label><output id="o-soft"></output><input type="range" id="soft" min="0" max="1" step="0.05"></div>
+ <label class="chk"><input type="checkbox" id="mirror">Espejo horizontal</label>
+ <label class="chk"><input type="checkbox" id="pressure" checked>Usar la presión del lápiz</label>
+
+ <h2>Paleta</h2>
+ <div class="gradient" id="gradient" aria-label="Paleta"></div>
+ <div class="rows" id="rows"></div>
+ <div class="add"><input type="color" id="new-color" value="#ff6a3d" aria-label="Elegir color nuevo"><input class="in" id="new-hex" placeholder="#hex" maxlength="7" aria-label="HEX del color nuevo"><button class="btn" id="add" disabled>Sumar</button></div>
+ <p class="note" id="empty">Sumá tus colores: el primero es el más frío y el último el más caliente. Hasta tener 2 la vista va en grises.</p>
+ <button class="btn" id="reverse" style="width:100%;margin-top:6px">Invertir la paleta</button>
+
+ <h2>Efecto térmico</h2>
+ <div class="ctl"><label for="diff">Difusión</label><output id="o-diff"></output><input type="range" id="diff" min="0" max="0.08" step="0.001"></div>
+ <div class="ctl"><label for="contrast">Contraste</label><output id="o-contrast"></output><input type="range" id="contrast" min="0.4" max="2.5" step="0.05"></div>
+ <div class="ctl"><label for="bands">Bandas térmicas</label><output id="o-bands"></output><input type="range" id="bands" min="0" max="1" step="0.02"></div>
+ <div class="ctl"><label for="grain">Grano</label><output id="o-grain"></output><input type="range" id="grain" min="0" max="0.2" step="0.005"></div>
+
+ <h2>Lienzo</h2>
+ <div class="grid2"><button class="btn" id="fill" title="Rellenar todo con el color del pincel">Rellenar</button><button class="btn" id="clear" title="Volver todo al color más frío">En blanco</button></div>
+</aside>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const RATIOS={'1:1':1,'4:5':.8,'9:16':.5625,'3:2':1.5,'16:9':16/9};
+const LONG=800,KEY='thermal-paint-v1';
+const S={ratio:'1:1',tool:'paint',level:1,size:.06,flow:.5,soft:.6,mirror:false,pressure:true,diff:.018,contrast:1,bands:0,grain:.04,stops:[]};
+const cv=$('cv'),ctx=cv.getContext('2d'),g1=document.createElement('canvas'),g1c=g1.getContext('2d'),g2=document.createElement('canvas'),g2c=g2.getContext('2d',{willReadFrequently:true});
+let W=0,H=0,heat=null,hist=[],redo=[],painting=false,last=null,pending=false,lutCache=null;
+
+function dims(long){const r=RATIOS[S.ratio]||1;return r>=1?[long,Math.round(long/r)]:[Math.round(long*r),long];}
+function sample(f,w,h,u,v){const fx=clamp(u)*(w-1),fy=clamp(v)*(h-1),x0=fx|0,y0=fy|0,x1=Math.min(w-1,x0+1),y1=Math.min(h-1,y0+1),tx=fx-x0,ty=fy-y0;return (f[y0*w+x0]*(1-tx)+f[y0*w+x1]*tx)*(1-ty)+(f[y1*w+x0]*(1-tx)+f[y1*w+x1]*tx)*ty;}
+function setSize(){const [w,h]=dims(LONG),nf=new Float32Array(w*h);if(heat)for(let y=0;y<h;y++)for(let x=0;x<w;x++)nf[y*w+x]=sample(heat,W,H,x/(w-1),y/(h-1));heat=nf;W=w;H=h;cv.width=g1.width=g2.width=w;cv.height=g1.height=g2.height=h;fit();queue();}
+function fit(){const wr=$('wrap'),aw=wr.clientWidth-36,ah=wr.clientHeight-36,r=W/H;let cw=aw,ch=aw/r;if(ch>ah){ch=ah;cw=ah*r;}cv.style.width=Math.max(50,cw)+'px';cv.style.height=Math.max(50,ch)+'px';}
+new ResizeObserver(fit).observe($('wrap'));
+
+/* palette */
+const hexOk=v=>{v=(v||'').trim().toLowerCase();if(!v.startsWith('#'))v='#'+v;return /^#[0-9a-f]{6}$/.test(v)?v:null;};
+const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+function sorted(){return [...(S.stops.length>=2?S.stops:[{color:'#141416',pos:0},{color:'#ededed',pos:1}])].sort((a,b)=>a.pos-b.pos);}
+function colorAt(t){const st=sorted();let a=st[0],b=st[st.length-1];if(t<=a.pos)b=a;else if(t>=b.pos)a=b;else for(let j=1;j<st.length;j++)if(t<=st[j].pos){a=st[j-1];b=st[j];break;}const f=a===b?0:(t-a.pos)/Math.max(1e-5,b.pos-a.pos),A=rgb(a.color),B=rgb(b.color);return A.map((v,i)=>Math.round(v+(B[i]-v)*f));}
+function lut(){const key=JSON.stringify([S.stops,S.contrast,S.bands]);if(lutCache&&lutCache.k===key)return lutCache.v;const out=new Uint8ClampedArray(1024*3);for(let i=0;i<1024;i++){let t=clamp((i/1023-.5)*S.contrast+.5);if(S.bands>0){const q=Math.round(t*7)/7;t=t*(1-S.bands)+q*S.bands;}const c=colorAt(t);out[i*3]=c[0];out[i*3+1]=c[1];out[i*3+2]=c[2];}lutCache={k:key,v:out};return out;}
+function gradientCss(){const st=sorted();return 'linear-gradient(90deg,'+st.map(p=>p.color+' '+(p.pos*100).toFixed(1)+'%').join(',')+')';}
+function nextPos(){const n=S.stops.length;if(n===0)return 0;if(n===1)return S.stops[0].pos<.5?1:0;const ps=S.stops.map(s=>s.pos).sort((a,b)=>a-b);let best=.5,gap=-1;for(let i=1;i<ps.length;i++){if(ps[i]-ps[i-1]>gap){gap=ps[i]-ps[i-1];best=(ps[i]+ps[i-1])/2;}}return Math.round(best*100)/100;}
+const ICON_BRUSH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a1 1 0 1 1 3 3L17.4 9.6l-3-3z"/><path d="M14.4 6.6 4 17v3h3L17.4 9.6"/></svg>';
+const ICON_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+function paletteUI(){const rows=$('rows');rows.replaceChildren();S.stops.forEach((st,i)=>{const r=document.createElement('div');r.className='row';const c=document.createElement('input');c.type='color';c.value=st.color;c.setAttribute('aria-label','Color '+(i+1));const hx=document.createElement('input');hx.className='in';hx.value=st.color;hx.maxLength=7;hx.setAttribute('aria-label','HEX '+(i+1));const ps=document.createElement('input');ps.className='in';ps.type='number';ps.min=0;ps.max=100;ps.value=Math.round(st.pos*100);ps.setAttribute('aria-label','Posición % '+(i+1));const use=document.createElement('button');use.className='ico';use.innerHTML=ICON_BRUSH;use.title='Pintar con este color';use.setAttribute('aria-label','Pintar con el color '+(i+1));const del=document.createElement('button');del.className='ico';del.innerHTML=ICON_X;del.title='Quitar color';del.setAttribute('aria-label','Quitar el color '+(i+1));
+ c.oninput=()=>{st.color=c.value;hx.value=c.value;palChanged(false);};c.onchange=()=>save();
+ hx.onchange=()=>{const v=hexOk(hx.value);if(v){st.color=v;c.value=v;palChanged(false);save();}else hx.value=st.color;};
+ ps.onchange=()=>{st.pos=clamp(Number(ps.value)/100);ps.value=Math.round(st.pos*100);palChanged(false);save();};
+ use.onclick=()=>{S.level=st.pos;setTool('paint');syncCtl();};
+ del.onclick=()=>{S.stops.splice(i,1);palChanged(true);save();};
+ r.append(c,hx,ps,use,del);rows.append(r);});palChanged(false);}
+function palChanged(rebuild){if(rebuild){paletteUI();return;}const has=S.stops.length>=2;$('gradient').style.background=S.stops.length===0?'':S.stops.length===1?S.stops[0].color:gradientCss();$('empty').hidden=has;$('level').style.background=gradientCss();$('add').disabled=!hexOk($('new-hex').value)||S.stops.length>=10;swatch();queue();}
+function swatch(){const c=colorAt(clamp((S.level-.5)*S.contrast+.5));document.documentElement.style.setProperty('--sw','rgb('+c.join(',')+')');}
+function addColor(){const v=hexOk($('new-hex').value);if(!v||S.stops.length>=10)return;S.stops.push({color:v,pos:nextPos()});$('new-hex').value='';paletteUI();save();}
+$('new-color').oninput=()=>{$('new-hex').value=$('new-color').value;palChanged(false);};
+$('new-hex').oninput=()=>{const v=hexOk($('new-hex').value);if(v)$('new-color').value=v;$('add').disabled=!v||S.stops.length>=10;};
+$('new-hex').onkeydown=e=>{if(e.key==='Enter')addColor();};
+$('add').onclick=addColor;
+$('reverse').onclick=()=>{remember();S.stops.forEach(s=>s.pos=Math.round((1-s.pos)*100)/100);for(let i=0;i<heat.length;i++)heat[i]=1-heat[i];S.level=1-S.level;paletteUI();syncCtl();save();};
+
+/* controls */
+const CTL={level:v=>Math.round(v*100)+'%',size:v=>Math.round(v*1000)/10+'%',flow:v=>v.toFixed(2),soft:v=>v.toFixed(2),diff:v=>v.toFixed(3),contrast:v=>v.toFixed(2),bands:v=>v.toFixed(2),grain:v=>v.toFixed(3)};
+function syncCtl(){for(const k in CTL){$(k).value=S[k];$('o-'+k).value=CTL[k](S[k]);}$('mirror').checked=S.mirror;$('pressure').checked=S.pressure;$('ratio').value=S.ratio;swatch();}
+for(const k in CTL)$(k).oninput=()=>{S[k]=Number($(k).value);$('o-'+k).value=CTL[k](S[k]);if(k==='level')swatch();if(['diff','contrast','bands','grain'].includes(k)){queue();if(k==='contrast')swatch();}ring();save();};
+$('mirror').onchange=()=>{S.mirror=$('mirror').checked;save();};
+$('pressure').onchange=()=>{S.pressure=$('pressure').checked;save();};
+$('ratio').onchange=()=>{remember();S.ratio=$('ratio').value;setSize();save();};
+function setTool(t){S.tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));$('ring').classList.toggle('pick',t==='pick');const msg={paint:'Pintar lleva la zona al color del pincel.',heat:'Calentar sube el calor de a poco.',cool:'Enfriar baja el calor de a poco.',smooth:'Fundir mezcla y suaviza lo pintado.',erase:'Borrar vuelve la zona al color más frío.',pick:'Tocá el lienzo para tomar ese color en el pincel.'};$('status').textContent=msg[t];}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+
+/* history */
+function remember(){hist.push({h:heat.slice(),w:W,hh:H,ratio:S.ratio});if(hist.length>25)hist.shift();redo=[];btns();}
+function restore(st){heat=st.h;W=st.w;H=st.hh;S.ratio=st.ratio;cv.width=g1.width=g2.width=W;cv.height=g1.height=g2.height=H;$('ratio').value=S.ratio;fit();queue();save();}
+function undo(){if(!hist.length)return;redo.push({h:heat.slice(),w:W,hh:H,ratio:S.ratio});restore(hist.pop());btns();}
+function redoFn(){if(!redo.length)return;hist.push({h:heat.slice(),w:W,hh:H,ratio:S.ratio});restore(redo.pop());btns();}
+function btns(){$('undo').disabled=!hist.length;$('redo').disabled=!redo.length;}
+$('undo').onclick=undo;$('redo').onclick=redoFn;
+$('clear').onclick=()=>{remember();heat.fill(0);queue();save();};
+$('fill').onclick=()=>{remember();heat.fill(S.level);queue();save();};
+
+/* painting */
+let tmp=new Float32Array(0);
+function dab(cx,cy,pr){const R=Math.max(1,S.size*Math.max(W,H)),hard=1-S.soft*.92,k=S.flow*pr,x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(W-1,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(H-1,Math.ceil(cy+R));if(x1<x0||y1<y0)return;
+ let rw=0,rh=0,ox=0,oy=0,M=0;
+ if(S.tool==='smooth'){M=Math.max(2,Math.round(R*.18));ox=Math.max(0,x0-M);oy=Math.max(0,y0-M);rw=Math.min(W-1,x1+M)-ox+1;rh=Math.min(H-1,y1+M)-oy+1;
+  // separable box blur of the region into tmp
+  if(tmp.length<rw*rh*2)tmp=new Float32Array(rw*rh*2);const A=tmp.subarray(0,rw*rh),B=tmp.subarray(rw*rh,rw*rh*2);
+  for(let y=0;y<rh;y++){let s=0,n=0;const row=(oy+y)*W+ox;for(let x=-M;x<rw;x++){const xa=x+M;if(xa<rw){s+=heat[row+xa];n++;}const xr=x-M-1;if(xr>=0){s-=heat[row+xr];n--;}if(x>=0)A[y*rw+x]=s/n;}}
+  for(let x=0;x<rw;x++){let s=0,n=0;for(let y=-M;y<rh;y++){const ya=y+M;if(ya<rh){s+=A[ya*rw+x];n++;}const yr=y-M-1;if(yr>=0){s-=A[yr*rw+x];n--;}if(y>=0)B[y*rw+x]=s/n;}}
+ }
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x-cx,dy=y-cy,d=Math.sqrt(dx*dx+dy*dy)/R;if(d>=1)continue;const f=d<=hard?1:.5+.5*Math.cos(Math.PI*(d-hard)/(1-hard)),a=Math.min(1,k*f),i=y*W+x;let v=heat[i];
+  switch(S.tool){case'paint':v+=(S.level-v)*a*.3;break;case'heat':v+=a*.06;break;case'cool':v-=a*.06;break;case'erase':v*=1-a*.45;break;case'smooth':v+=(tmp[rw*rh+(y-oy)*rw+(x-ox)]-v)*a*.5;break;}
+  heat[i]=clamp(v);}}
+function stamp(x,y,pr){dab(x,y,pr);if(S.mirror)dab(W-1-x,y,pr);}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*(W-1),y:(e.clientY-r.top)/r.height*(H-1),p:S.pressure&&e.pointerType==='pen'?clamp((e.pressure||.5)*1.6,.08,1.4):1};}
+function pickAt(p){S.level=Math.round(heat[Math.round(p.y)*W+Math.round(p.x)]*100)/100;syncCtl();save();$('status').textContent='Color tomado: '+Math.round(S.level*100)+'%.';}
+cv.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();const p=pos(e);if(S.tool==='pick'||e.altKey){pickAt(p);if(S.tool==='pick')setTool('paint');return;}remember();painting=true;last=p;cv.setPointerCapture(e.pointerId);stamp(p.x,p.y,p.p);queue();});
+cv.addEventListener('pointermove',e=>{ring(e);if(!painting)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs){const p=pos(ev),dx=p.x-last.x,dy=p.y-last.y,dist=Math.hypot(dx,dy),R=Math.max(1,S.size*Math.max(W,H)),step=Math.max(1,R*.18),n=Math.floor(dist/step);for(let i=1;i<=n;i++){const t=i*step/dist;stamp(last.x+dx*t,last.y+dy*t,last.p+(p.p-last.p)*t);}if(n>0){const t=n*step/dist;last={x:last.x+dx*t,y:last.y+dy*t,p:last.p+(p.p-last.p)*t};}}queue();});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(!painting)return;painting=false;save();}));
+cv.addEventListener('pointerleave',()=>{if(!painting)$('ring').style.display='none';});
+let lastEv=null;
+function ring(e){if(e)lastEv=e;e=e||lastEv;if(!e)return;const el=$('ring'),wr=$('wrap').getBoundingClientRect(),r=cv.getBoundingClientRect(),size=S.tool==='pick'?14:2*S.size*Math.max(r.width,r.height);el.style.display='block';el.style.width=el.style.height=size+'px';el.style.left=(e.clientX-wr.left)+'px';el.style.top=(e.clientY-wr.top)+'px';}
+
+/* render */
+function queue(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;render(cv,W,H);});}
+function render(target,w,h){const tc=target.getContext('2d',{willReadFrequently:true});
+ // grayscale heat image at field size
+ const img=g1c.createImageData(W,H),d=img.data;for(let i=0;i<W*H;i++){const v=Math.round(heat[i]*255);d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255;}g1c.putImageData(img,0,0);
+ let src=g1;if(w!==W||h!==H){src=document.createElement('canvas');src.width=w;src.height=h;const sc=src.getContext('2d');sc.imageSmoothingQuality='high';sc.drawImage(g1,0,0,w,h);}
+ const bc=w===W&&h===H?g2:document.createElement('canvas');bc.width=w;bc.height=h;const bx=bc.getContext('2d',{willReadFrequently:true});bx.clearRect(0,0,w,h);bx.filter=S.diff>0?'blur('+(S.diff*Math.max(w,h)).toFixed(2)+'px)':'none';bx.drawImage(src,0,0);bx.filter='none';
+ const px=bx.getImageData(0,0,w,h).data,out=tc.createImageData(w,h),o=out.data,L=lut(),gs=Math.max(1,w/W),gr=S.grain*255;
+ for(let y=0;y<h;y++){const gy=Math.floor(y/gs);for(let x=0;x<w;x++){const j=(y*w+x)*4,a=px[j+3]||1,v=Math.min(1023,Math.round(px[j]/a*1023));let hsh=Math.imul(Math.floor(x/gs)+917,374761393)^Math.imul(gy,668265263);hsh=Math.imul(hsh^(hsh>>>13),1274126177);const n=gr?(((hsh^(hsh>>>16))>>>0)/4294967295-.5)*gr:0;o[j]=L[v*3]+n;o[j+1]=L[v*3+1]+n;o[j+2]=L[v*3+2]+n;o[j+3]=255;}}
+ tc.putImageData(out,0,0);}
+$('export').onclick=async()=>{if(S.stops.length<2){$('status').textContent='Sumá al menos 2 colores antes de exportar.';return;}const b=$('export');b.disabled=true;$('status').textContent='Preparando PNG…';await new Promise(r=>setTimeout(r,30));try{const [w,h]=dims(Number($('res').value)),out=document.createElement('canvas');out.width=w;out.height=h;render(out,w,h);const blob=await new Promise(r=>out.toBlob(r,'image/png'));const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='thermal-paint.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);$('status').textContent='PNG listo: '+w+' × '+h+' px.';}catch(e){$('status').textContent='No se pudo exportar. Probá con 2048 px.';}finally{b.disabled=false;}};
+
+/* keys */
+addEventListener('keydown',e=>{if(e.target.matches('input:not([type=range]):not([type=checkbox]),select,textarea'))return;const k=e.key.toLowerCase();if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();e.shiftKey?redoFn():undo();return;}if(e.metaKey||e.ctrlKey)return;
+ const map={b:'paint',h:'heat',c:'cool',s:'smooth',e:'erase',i:'pick'};if(map[k]){setTool(map[k]);ring();return;}
+ if(k==='['||k===']'){S.size=clamp(Math.round((S.size*(k===']'?1.15:1/1.15))*1000)/1000,.005,.3);syncCtl();ring();save();}});
+
+/* persistence */
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{g1.getContext('2d');const img=g1c.createImageData(W,H),d=img.data;for(let i=0;i<W*H;i++){const v=Math.round(heat[i]*255);d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255;}g1c.putImageData(img,0,0);localStorage.setItem(KEY,JSON.stringify({S,img:g1.toDataURL('image/png')}));}catch(e){}},500);}
+async function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return false;const v=JSON.parse(raw);if(!v||!v.S)return false;Object.assign(S,v.S);S.stops=(Array.isArray(v.S.stops)?v.S.stops:[]).filter(p=>p&&hexOk(p.color)&&Number.isFinite(p.pos)).slice(0,10).map(p=>({color:hexOk(p.color),pos:clamp(p.pos)}));if(!RATIOS[S.ratio])S.ratio='1:1';
+  heat=null;const [w,h]=dims(LONG);W=w;H=h;heat=new Float32Array(w*h);if(v.img){const im=new Image();im.src=v.img;await im.decode();const c=document.createElement('canvas');c.width=w;c.height=h;const cc=c.getContext('2d');cc.drawImage(im,0,0,w,h);const d=cc.getImageData(0,0,w,h).data;for(let i=0;i<w*h;i++)heat[i]=d[i*4]/255;}return true;}catch(e){return false;}}
+
+(async()=>{const ok=await load();if(!ok){const [w,h]=dims(LONG);W=w;H=h;heat=new Float32Array(w*h);}cv.width=g1.width=g2.width=W;cv.height=g1.height=g2.height=H;setTool(S.tool==='pick'?'paint':S.tool);syncCtl();paletteUI();btns();fit();queue();})();
+})();
+</script>
+</body>
+</html>
