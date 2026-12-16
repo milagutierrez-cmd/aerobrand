@@ -112,11 +112,18 @@ dialog img{max-width:100%;max-height:70vh;display:block;margin:10px 0;border-rad
  <div class="ctl"><label for="rotStep">Girar en cada capa</label><output id="o-rotStep"></output><input type="range" id="rotStep" min="-20" max="20" step="0.5"></div>
  <div class="seg" style="grid-template-columns:1fr"><button class="btn" id="order" aria-pressed="false" title="Cambia qué capa queda adelante">Invertir el orden de las capas</button></div>
 
+ <h2>Volumen</h2>
+ <div class="ctl"><label for="hiAmt">Brillo del borde</label><output id="o-hiAmt"></output><input type="range" id="hiAmt" min="0" max="1.6" step="0.01" title="Luz en el borde de cada capa, del lado contrario a la sombra"></div>
+ <div class="ctl"><label for="hiW">Ancho del brillo y del volumen</label><output id="o-hiW"></output><input type="range" id="hiW" min="0.02" max="0.5" step="0.005"></div>
+ <div class="ctl"><label for="vol">Volumen (lado en sombra)</label><output id="o-vol"></output><input type="range" id="vol" min="0" max="1" step="0.01"></div>
+ <div class="ctl"><label for="edge">Borde difuminado (aerógrafo)</label><output id="o-edge"></output><input type="range" id="edge" min="0" max="1" step="0.01"></div>
+
  <h2>Sombra entre capas</h2>
  <div class="ctl"><label for="shAmt">Intensidad</label><output id="o-shAmt"></output><input type="range" id="shAmt" min="0" max="1" step="0.01"></div>
  <div class="ctl"><label for="shBlur">Suavidad</label><output id="o-shBlur"></output><input type="range" id="shBlur" min="0" max="0.3" step="0.005"></div>
  <div class="ctl"><label for="shDist">Distancia</label><output id="o-shDist"></output><input type="range" id="shDist" min="0" max="0.2" step="0.002"></div>
- <div class="ctl"><label for="shAng">Dirección</label><output id="o-shAng"></output><input type="range" id="shAng" min="-180" max="180" step="1"></div>
+ <div class="ctl"><label for="shGrow">Tamaño</label><output id="o-shGrow"></output><input type="range" id="shGrow" min="0" max="0.4" step="0.005"></div>
+ <div class="ctl"><label for="shAng">Dirección (la luz viene del lado opuesto)</label><output id="o-shAng"></output><input type="range" id="shAng" min="-180" max="180" step="1"></div>
  <div class="one"><input type="color" id="shColor" aria-label="Color de la sombra"><input class="in" id="sh-hex" maxlength="7" aria-label="HEX de la sombra"></div>
 
  <h2>Acabado</h2>
@@ -137,14 +144,14 @@ const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
 const toHex=c=>'#'+c.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('');
 
 const PRESETS=[
- ['Pétalos',{stops:[{color:'#0c0b1c',pos:0},{color:'#c93a55',pos:.32},{color:'#e4574e',pos:.6},{color:'#f3a8dc',pos:1}],bg:'#c63a55',shape:'elipse',n:9,size:1.55,aspect:1.25,rot:0,x:1.05,y:-.15,scale:.84,stepX:.02,stepY:0,rotStep:0,rev:false,gAng:-20,gScale:1.1,shift:.07,shAmt:.55,shBlur:.1,shDist:.035,shAng:180,shColor:'#3a0d1d',sweep:.55,soft:.08,grain:.05}],
- ['Ondas',{stops:[{color:'#0b1030',pos:0},{color:'#3d63d8',pos:.28},{color:'#b8a2ea',pos:.48},{color:'#e9a0d6',pos:.62},{color:'#e75a57',pos:.82},{color:'#c63d5a',pos:1}],bg:'#3b5fd4',shape:'circulo',n:12,size:2.3,aspect:1,rot:0,x:1.25,y:-.5,scale:.87,stepX:0,stepY:0,rotStep:0,rev:false,gAng:-55,gScale:.9,shift:.09,shAmt:.85,shBlur:.075,shDist:.05,shAng:150,shColor:'#070a22',sweep:.45,soft:.06,grain:.05}],
- ['Discos',{stops:[{color:'#0a7fd4',pos:0},{color:'#0b84da',pos:.36},{color:'#2a0c0a',pos:.55},{color:'#ff6a1c',pos:.74},{color:'#ff6a1c',pos:1}],bg:'#ff6a1c',shape:'elipse',n:9,size:1.7,aspect:.12,rot:-3,x:-.85,y:-.85,scale:1.0,stepX:.012,stepY:.205,rotStep:.6,rev:true,gAng:0,gScale:1.25,shift:-.012,shAmt:.9,shBlur:.06,shDist:.035,shAng:90,shColor:'#1c0603',sweep:.15,soft:.05,grain:.04}],
+ ['Pétalos',{stops:[{color:'#0c0b1c',pos:0},{color:'#c93a55',pos:.32},{color:'#e4574e',pos:.6},{color:'#f3a8dc',pos:1}],bg:'#c63a55',shape:'elipse',n:5,size:2.3,aspect:1.35,rot:0,x:1.25,y:0.0,scale:0.74,stepX:0,stepY:0,rotStep:0,rev:false,gAng:-45,gScale:0.95,shift:0.1,shAmt:0.7,shBlur:0.12,shDist:0.05,shAng:135,shColor:'#5c0c28',sweep:0.6,soft:0.1,grain:.05,hiAmt:0.6,hiW:0.22,vol:0.25,edge:0.8,shGrow:.04}],
+ ['Ondas',{stops:[{color:'#0b1030',pos:0},{color:'#3d63d8',pos:.28},{color:'#b8a2ea',pos:.48},{color:'#e9a0d6',pos:.62},{color:'#e75a57',pos:.82},{color:'#c63d5a',pos:1}],bg:'#3b5fd4',shape:'circulo',n:7,size:2.9,aspect:1,rot:0,x:1.5,y:-0.9,scale:0.79,stepX:0,stepY:0,rotStep:0,rev:false,gAng:-55,gScale:.9,shift:.09,shAmt:0.9,shBlur:0.12,shDist:.05,shAng:135,shColor:'#070a22',sweep:0.5,soft:.06,grain:.05,hiAmt:0.8,hiW:0.2,vol:0.55,edge:0.75,shGrow:.06}],
+ ['Discos',{stops:[{color:'#0a7fd4',pos:0},{color:'#0b84da',pos:.36},{color:'#2a0c0a',pos:.55},{color:'#ff6a1c',pos:.74},{color:'#ff6a1c',pos:1}],bg:'#ff6a1c',shape:'elipse',n:9,size:1.7,aspect:.12,rot:-3,x:-.85,y:-.85,scale:1.0,stepX:.012,stepY:.205,rotStep:.6,rev:true,gAng:0,gScale:1.25,shift:-.012,shAmt:.9,shBlur:.06,shDist:.035,shAng:90,shColor:'#1c0603',sweep:0.2,soft:.05,grain:.04,hiAmt:.35,hiW:.1,vol:.6,edge:0.3,shGrow:.02}],
 ];
 const DEF=Object.assign({ratio:'4:5',res:2048},JSON.parse(JSON.stringify(PRESETS[1][1])));
 let S=JSON.parse(JSON.stringify(DEF));
-const NUM={n:[2,40,1],size:[.1,3],aspect:[.05,2],rot:[-180,180],x:[-2,2],y:[-2,2],scale:[.6,1.1],stepX:[-.4,.4],stepY:[-.4,.4],rotStep:[-20,20],gAng:[-180,180],gScale:[.2,2.5],shift:[-.3,.3],shAmt:[0,1],shBlur:[0,.3],shDist:[0,.2],shAng:[-180,180],sweep:[0,1],soft:[0,1],grain:[0,.5]};
-const FMT={n:v=>String(v),rot:v=>v+'°',rotStep:v=>v+'°',gAng:v=>v+'°',shAng:v=>v+'°',shAmt:v=>Math.round(v*100)+'%',sweep:v=>Math.round(v*100)+'%',soft:v=>Math.round(v*100)+'%'};
+const NUM={n:[2,40,1],size:[.1,3],aspect:[.05,2],rot:[-180,180],x:[-2,2],y:[-2,2],scale:[.6,1.1],stepX:[-.4,.4],stepY:[-.4,.4],rotStep:[-20,20],gAng:[-180,180],gScale:[.2,2.5],shift:[-.3,.3],shAmt:[0,1],shBlur:[0,.3],shDist:[0,.2],shAng:[-180,180],sweep:[0,1],soft:[0,1],grain:[0,.5],hiAmt:[0,1.6],hiW:[.02,.5],vol:[0,1],edge:[0,1],shGrow:[0,.4]};
+const FMT={hiAmt:v=>Math.round(v*100)+'%',vol:v=>Math.round(v*100)+'%',edge:v=>Math.round(v*100)+'%',n:v=>String(v),rot:v=>v+'°',rotStep:v=>v+'°',gAng:v=>v+'°',shAng:v=>v+'°',shAmt:v=>Math.round(v*100)+'%',sweep:v=>Math.round(v*100)+'%',soft:v=>Math.round(v*100)+'%'};
 const fmt=(k,v)=>(FMT[k]||(v=>Number(v).toFixed(2)))(v);
 
 /* ---------- color ---------- */
@@ -172,14 +179,28 @@ function grain(o,W,H,amt){if(amt<=0)return;const g=Math.max(1,Math.round(Math.ma
  o.save();o.globalCompositeOperation='overlay';o.globalAlpha=amt;o.imageSmoothingEnabled=false;o.drawImage(c,0,0,W,H);o.restore()}
 function sweepBlur(c,s,W,H){if(s.sweep<=0)return c;const U=Math.min(W,H)/2,out=mk(W,H),o=out.getContext('2d'),N=10,cx=W/2+s.x*W/2,cy=H/2+s.y*H/2,ang=s.sweep*.06;
  for(let j=0;j<N;j++){const t=(j/(N-1)-.5)*ang;o.save();o.globalAlpha=1/(j+1);o.translate(cx,cy);o.rotate(t);o.translate(-cx,-cy);o.drawImage(c,0,0);o.restore()}return out}
+/* Capa con aerógrafo: degradé + brillo en el borde del lado de la luz + volumen oscuro del lado de la sombra,
+   y el borde difuminado. Las máscaras se calculan a media resolución para que sea rápido. */
+function layerCanvas(s,l,W,H,U,i){
+ const t=mk(W,H),tx=t.getContext('2d');
+ const path=(x,k)=>{x.save();x.scale(k,k);x.translate(l.cx,l.cy);x.rotate(l.rot);shapePath(x,s,l.rx,l.ry);x.restore()};
+ path(tx,1);tx.fillStyle=fillFor(tx,s,W,H,i);tx.fill();
+ const hiA=s.hiAmt??0,vol=s.vol??0;
+ if(hiA>0||vol>0){const q=.5,w2=W*q,h2=H*q,m=mk(w2,h2),mx=m.getContext('2d');path(mx,q);mx.fillStyle='#fff';mx.fill();
+  const r=Math.max(1,(s.hiW??.12)*U*q),sa=s.shAng*RAD,dx=Math.cos(sa)*r*.7,dy=Math.sin(sa)*r*.7,b=blur(m,r);
+  const edgeMask=(ox,oy)=>{const e=mk(w2,h2),ex=e.getContext('2d');ex.drawImage(m,0,0);ex.globalCompositeOperation='destination-out';ex.drawImage(b,ox,oy);return blur(e,r*.35)};
+  const tint=(mask,src)=>{const c=mk(W,H),cx=c.getContext('2d');if(typeof src==='string'){cx.fillStyle=src;cx.fillRect(0,0,W,H)}else cx.drawImage(src,0,0);cx.globalCompositeOperation='destination-in';cx.imageSmoothingQuality='high';cx.drawImage(mask,0,0,W,H);return c};
+  if(vol>0){const d=tint(edgeMask(-dx,-dy),s.shColor);tx.save();tx.globalCompositeOperation='source-atop';tx.globalAlpha=vol*.85;tx.drawImage(d,0,0);tx.restore()}
+  if(hiA>0){const lt=tint(edgeMask(0,0),t);tx.save();tx.globalCompositeOperation='screen';tx.globalAlpha=Math.min(1,hiA);tx.drawImage(lt,0,0);if(hiA>1){tx.globalAlpha=hiA-1;tx.drawImage(lt,0,0)}tx.restore()}}
+ const e=(s.edge??0)*U*.075;return e>.6?blur(t,e):t}
 function render(s,W,H){
  const c=mk(W,H),x=c.getContext('2d'),U=Math.min(W,H)/2,L=layers(s,W,H),sc=mk(W/3,H/3),sx=sc.getContext('2d');
  x.fillStyle=s.bg;x.fillRect(0,0,W,H);
  const so=s.shDist*U,sa=s.shAng*RAD;
  L.forEach((l,idx)=>{
-  if(idx>0&&s.shAmt>0){sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,sc.width,sc.height);sx.setTransform(1/3,0,0,1/3,0,0);sx.translate(l.cx+Math.cos(sa)*so,l.cy+Math.sin(sa)*so);sx.rotate(l.rot);shapePath(sx,s,l.rx,l.ry);sx.fillStyle=s.shColor;sx.fill();
+  if(idx>0&&s.shAmt>0){sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,sc.width,sc.height);sx.setTransform(1/3,0,0,1/3,0,0);sx.translate(l.cx+Math.cos(sa)*so,l.cy+Math.sin(sa)*so);sx.rotate(l.rot);shapePath(sx,s,l.rx*(1+(s.shGrow??0)),l.ry*(1+(s.shGrow??0)));sx.fillStyle=s.shColor;sx.fill();
    x.save();x.globalAlpha=s.shAmt;x.imageSmoothingQuality='high';x.drawImage(blur(sc,s.shBlur*U/3+.6),0,0,W,H);x.restore()}
-  x.save();x.translate(l.cx,l.cy);x.rotate(l.rot);shapePath(x,s,l.rx,l.ry);x.restore();x.fillStyle=fillFor(x,s,W,H,l.i);x.fill()});
+  x.drawImage(layerCanvas(s,l,W,H,U,l.i),0,0)});
  let r=sweepBlur(c,s,W,H);
  if(s.soft>0)r=blur(r,s.soft*U*.03);
  if(r!==c){x.clearRect(0,0,W,H);x.drawImage(r,0,0)}
